@@ -67,15 +67,17 @@
     <p id="record-error" role="alert"></p>
 
     <section id="signed-out" class="card" aria-label="Sign in" hidden>
-      <p>Sign in to see your sandbox patient record.</p>
+      <p>Sign in to see a sandbox patient record, or explore a fictional patient.</p>
       <nav class="links" aria-label="Patient app">
         <a href="./launch.html">Sign in</a>
+        <a href="./index.html?demo=1">Try demo</a>
         <a href="./health.html">Health check</a>
       </nav>
     </section>
     <noscript><p>Turn on JavaScript to sign in and view your record. <a href="./health.html">Health check</a></p></noscript>
 
     <div id="record" hidden>
+      <p id="demo-label" hidden><strong>Demo record</strong> · Fictional patient and sample results.</p>
       <section class="card" aria-labelledby="patient-heading">
         <h2 id="patient-heading">Patient details</h2>
         <dl class="identity">
@@ -105,6 +107,12 @@
         </dl>
       </section>
 
+      <section id="demo-summary" class="card" aria-labelledby="demo-summary-heading" hidden>
+        <h2 id="demo-summary-heading">Sample take-home summary</h2>
+        <p id="demo-summary-text"></p>
+      </section>
+
+      <a href="./" id="demo-exit" hidden>Exit demo</a>
       <a href="./" id="sign-out">Sign out</a>
     </div>
   </main>
@@ -334,7 +342,7 @@
 
     // Build options from each group's visit reference and result date. The
     // student starts at the newest dated group and can switch to earlier results.
-    function showVisitPicker(observations) {
+    function showVisitPicker(observations, summaries) {
       const groups = groupVisits(observations);
       const select = document.getElementById("visit-select");
       const labels = new Map();
@@ -349,9 +357,19 @@
         select.append(option);
       });
       document.getElementById("visit-picker").hidden = groups.length === 0;
-      // Read the selected option to show only that visit or recording date.
-      select.addEventListener("change", () => showResults(groups[Number(select.value)].observations));
-      showResults(groups[0]?.observations || []);
+      // Display the selected group's readings and its optional fictional summary.
+      function showSelection() {
+        const group = groups[Number(select.value)];
+        showResults(group?.observations || []);
+        if (summaries) {
+          document.getElementById("demo-summary-text").textContent =
+            summaries[group?.visit] || "No sample take-home summary was shared for this visit.";
+          document.getElementById("demo-summary").hidden = false;
+        }
+      }
+
+      select.addEventListener("change", showSelection);
+      showSelection();
     }
 
     // Read the latest quantities and dates within the selected group. The student
@@ -368,7 +386,64 @@
       document.getElementById("results-list").hidden = false;
     }
 
-    loadRecord();
+    // Build local Observation examples with encounter links. The demo makes
+    // no FHIR requests and shows only the fictional patient and readings below.
+    function loadDemo() {
+      const visits = [
+        {
+          id: "follow-up", date: "2026-11-19", pressure: [118, 76], weight: 71.8,
+          summary: "We reviewed your home blood pressure log and discussed how to record readings. Bring the log and your supplement list to your next visit."
+        },
+        {
+          id: "checkup", date: "2026-09-17", pressure: [126, 82], weight: 73.1, temperature: 36.8,
+          summary: "We reviewed your cholesterol results and your questions about home blood pressure monitors. Bring your monitor to the follow-up visit."
+        },
+        { id: "first-visit", date: "2026-07-16", pressure: [132, 84], weight: 74.2, temperature: 36.6 }
+      ];
+      const observations = [];
+      const summaries = {};
+
+      for (const visit of visits) {
+        const measured = { effectiveDateTime: visit.date, encounter: { reference: "Encounter/" + visit.id } };
+        if (visit.summary) summaries[visit.id] = visit.summary;
+        const quantities = [
+          ["height", 169, "cm"],
+          ["weight", visit.weight, "kg"],
+          ["temperature", visit.temperature, "°C"],
+          ["hdl", visit.id === "checkup" ? 55 : undefined, "mg/dL"],
+          ["ldl", visit.id === "checkup" ? 107 : undefined, "mg/dL"]
+        ];
+        for (const [key, value, unit] of quantities) {
+          if (value == null) continue;
+          observations.push({ ...measured, ...demoQuantity(codes[key], value, unit) });
+        }
+        observations.push({
+          ...measured,
+          code: { coding: [{ system: loinc, code: codes.panel }] },
+          component: [
+            demoQuantity(codes.systolic, visit.pressure[0], "mmHg"),
+            demoQuantity(codes.diastolic, visit.pressure[1], "mmHg")
+          ]
+        });
+      }
+
+      document.getElementById("demo-label").hidden = false;
+      document.getElementById("demo-exit").hidden = false;
+      document.getElementById("sign-out").hidden = true;
+      showIdentity({ name: [{ given: ["Jordan"], family: "Example" }], gender: "female", birthDate: "1986-04-12" });
+      showVisitPicker(observations, summaries);
+    }
+
+    // Put a fictional LOINC code, value, and unit into the fields read by the results view.
+    function demoQuantity(code, value, unit) {
+      return { code: { coding: [{ system: loinc, code }] }, valueQuantity: { value, unit } };
+    }
+
+    if (params.get("demo") === "1" && !cameBackFromAuth) {
+      loadDemo();
+    } else {
+      loadRecord();
+    }
   </script>
 </body>
 </html>
