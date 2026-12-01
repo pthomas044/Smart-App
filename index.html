@@ -6,78 +6,136 @@
   <title>My patient record | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
+    :root {
+      color-scheme: light;
+      --ink: #163531;
+      --muted: #48605b;
+      --teal: #17635a;
+      --deep-teal: #143f3a;
+      --surface: #fff;
+      --canvas: #f2f6f3;
+      --border: #ccdcd5;
+      --tint: #eaf4ef;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
-      background: #f3f6fa;
-      color: #182638;
-      font: 1rem/1.6 system-ui, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, sans-serif;
     }
-    main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
-    h1, h2 { line-height: 1.2; }
-    h1 { margin: 0 0 1.25rem; font-size: clamp(1.9rem, 5vw, 2.6rem); }
-    h2 { margin: 0 0 1rem; font-size: 1.25rem; }
+    .shell { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+    .masthead {
+      background: var(--deep-teal);
+      color: white;
+      padding: clamp(1.5rem, 5vw, 2.75rem) 0;
+      border-bottom: 4px solid #81bfb1;
+    }
+    main { padding-block: 1.25rem 2rem; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 {
+      margin-bottom: 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 680;
+      letter-spacing: -0.045em;
+    }
+    h2 { margin-bottom: 1rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+    h3 { margin-bottom: 0.65rem; font-size: 1.05rem; }
     .card {
-      margin: 0 0 1rem;
-      padding: clamp(1rem, 4vw, 1.5rem);
-      background: white;
-      border: 1px solid #ccd6e1;
-      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+      padding: clamp(1rem, 4vw, 1.6rem);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 2px 5px #143f3a0a;
     }
-    dl { margin: 0; }
-    .identity {
+    .card > :last-child { margin-bottom: 0; }
+    dl, dd { margin: 0; }
+    dd { overflow-wrap: anywhere; }
+    .identity, .measurements {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-      gap: 0.75rem 1rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
     }
-    dt { font-weight: 650; }
-    dd { margin: 0; overflow-wrap: anywhere; }
-    .results > div {
+    .identity > div { padding: 0.5rem 0; }
+    dt { font-size: 0.875rem; font-weight: 650; color: var(--muted); }
+    .identity dd { font-weight: 620; }
+    .visit-header {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 0.75rem;
-      padding: 0.75rem 0;
-      border-top: 1px solid #ccd6e1;
+      align-items: start;
+      gap: 0.5rem 1.5rem;
     }
-    .visit-picker { margin-bottom: 1rem; }
-    .visit-picker label { display: block; font-weight: 650; }
+    .visit-picker label { display: block; font-weight: 650; margin-bottom: 0.25rem; }
     .visit-picker select {
+      display: block;
       width: 100%;
-      max-width: 28rem;
       min-height: 44px;
-      padding: 0.45rem;
+      padding: 0.45rem 0.65rem;
       font: inherit;
-      color: inherit;
-      background: white;
-      border: 1px solid #657890;
-      border-radius: 0.35rem;
+      color: var(--ink);
+      background: var(--tint);
+      border: 1px solid #6b9288;
+      border-radius: 0.5rem;
     }
-    select:focus-visible { outline: 3px solid #075985; outline-offset: 3px; }
-    .results dd { font-variant-numeric: tabular-nums; }
-    .result-date { display: block; color: #46566a; font-size: 0.9rem; }
-    .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
-    a { display: inline-flex; align-items: center; min-height: 44px; color: #075985; }
-    a:focus-visible { outline: 3px solid #075985; outline-offset: 3px; }
-    [role="status"]:empty, [role="alert"]:empty { margin: 0; }
+    .visit-picker p { margin: 0.4rem 0 0; font-size: 0.875rem; color: var(--muted); }
+    .results { display: grid; gap: 1.25rem; margin-top: 1.15rem; }
+    .measurements > div {
+      padding: 0.75rem;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+    }
+    .measurements dd { font-size: 1.125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .result-date { display: block; color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+    .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.85rem; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal); }
+    .action { padding-inline: 0.85rem; border: 1px solid var(--teal); border-radius: 0.55rem; font-weight: 650; text-decoration: none; }
+    .action:hover { background: var(--tint); }
+    .action-primary { background: var(--teal); color: white; }
+    .action-primary:hover { background: var(--deep-teal); }
+    a:focus-visible, select:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .demo-label {
+      background: var(--tint);
+      border-left: 3px solid var(--teal);
+      border-radius: 0.35rem;
+      padding: 0.65rem 0.85rem;
+    }
+    #demo-summary { border-top: 3px solid var(--teal); }
+    [role="status"], [role="alert"] { margin: 0.65rem 0; }
+    [role="status"]:empty, [role="alert"]:empty { display: none; }
+    [role="alert"] { color: #852e24; }
+    @media (min-width: 44rem) {
+      .identity { grid-template-columns: 1.35fr repeat(3, 1fr); }
+      .visit-header { grid-template-columns: 1fr minmax(16rem, 24rem); }
+      .results { grid-template-columns: 2fr 1fr; }
+    }
+    @media (max-width: 24rem) {
+      .measurements { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>My patient record</h1>
+  <header class="masthead">
+    <div class="shell"><h1>My patient record</h1></div>
+  </header>
+  <main class="shell">
     <p id="record-status" role="status">Checking sign-in…</p>
     <p id="record-error" role="alert"></p>
 
     <section id="signed-out" class="card" aria-label="Sign in" hidden>
       <p>Sign in to see a sandbox patient record, or explore a fictional patient.</p>
       <nav class="links" aria-label="Patient app">
-        <a href="./launch.html">Sign in</a>
-        <a href="./index.html?demo=1">Try demo</a>
+        <a class="action action-primary" href="./launch.html">Sign in</a>
+        <a class="action" href="./index.html?demo=1">Try demo</a>
         <a href="./health.html">Health check</a>
       </nav>
     </section>
     <noscript><p>Turn on JavaScript to sign in and view your record. <a href="./health.html">Health check</a></p></noscript>
 
     <div id="record" hidden>
-      <p id="demo-label" hidden><strong>Demo record</strong> · Fictional patient and sample results.</p>
+      <p id="demo-label" class="demo-label" hidden><strong>Demo record</strong> · Fictional patient and sample results.</p>
       <section class="card" aria-labelledby="patient-heading">
         <h2 id="patient-heading">Patient details</h2>
         <dl class="identity">
@@ -89,22 +147,34 @@
       </section>
 
       <section class="card" aria-labelledby="results-heading">
-        <h2 id="results-heading">Visit results</h2>
-        <div class="visit-picker" id="visit-picker" hidden>
-          <label for="visit-select">Visit or recording date</label>
-          <select id="visit-select" aria-describedby="visit-help"></select>
-          <p id="visit-help">Dates come from the readings. Readings without a visit link are grouped by date.</p>
+        <div class="visit-header">
+          <h2 id="results-heading">Visit results</h2>
+          <div class="visit-picker" id="visit-picker" hidden>
+            <label for="visit-select">Visit or recording date</label>
+            <select id="visit-select" aria-describedby="visit-help"></select>
+            <p id="visit-help">Readings without a visit link are grouped by recording date.</p>
+          </div>
         </div>
         <p id="results-status" role="status"></p>
         <p id="results-error" role="alert"></p>
-        <dl class="results" id="results-list" hidden>
-          <div><dt>Height</dt><dd id="height"></dd></div>
-          <div><dt>Blood pressure</dt><dd id="blood-pressure"></dd></div>
-          <div><dt>Weight</dt><dd id="weight"></dd></div>
-          <div><dt>Temperature</dt><dd id="temperature"></dd></div>
-          <div><dt>HDL</dt><dd id="hdl"></dd></div>
-          <div><dt>LDL</dt><dd id="ldl"></dd></div>
-        </dl>
+        <div class="results" id="results-list" hidden>
+          <section aria-labelledby="vitals-heading">
+            <h3 id="vitals-heading">Vitals</h3>
+            <dl class="measurements">
+              <div><dt>Blood pressure</dt><dd id="blood-pressure"></dd></div>
+              <div><dt>Weight</dt><dd id="weight"></dd></div>
+              <div><dt>Temperature</dt><dd id="temperature"></dd></div>
+              <div><dt>Height</dt><dd id="height"></dd></div>
+            </dl>
+          </section>
+          <section aria-labelledby="labs-heading">
+            <h3 id="labs-heading">Cholesterol results</h3>
+            <dl class="measurements">
+              <div><dt>HDL</dt><dd id="hdl"></dd></div>
+              <div><dt>LDL</dt><dd id="ldl"></dd></div>
+            </dl>
+          </section>
+        </div>
       </section>
 
       <section id="demo-summary" class="card" aria-labelledby="demo-summary-heading" hidden>
