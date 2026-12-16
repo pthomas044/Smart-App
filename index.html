@@ -183,12 +183,21 @@
       </section>
 <section id="clinical-summary" class="card" aria-labelledby="clinical-summary-heading" hidden>
   <h2 id="clinical-summary-heading">Clinical visit summary</h2>
+
   <h3>Conditions associated with this visit</h3>
-  <p id="visit-conditions"></p>
-  <h3>Medication requests associated with this visit</h3>
-<p id="visit-medications"></p> 
-<h3>Care plans and documented recommendations</h3>
-<p id="visit-care-plans"></p>
+  <div id="visit-conditions"></div>
+
+  <hr>
+
+  <h3>Medication requests</h3>
+  <div id="visit-medications"></div>
+
+  <hr>
+
+  <h3>Care plans and documented recommendations</h3>
+  <div id="visit-care-plans"></div>
+
+  <p><small>Historical visit information — not necessarily current treatment instructions.</small></p>
 </section>
       <a href="./" id="demo-exit" hidden>Exit demo</a>
       <a href="./" id="sign-out">Sign out</a>
@@ -547,56 +556,92 @@ try {
         : conditionText.length
           ? conditionText.join("; ")
           : "No linked conditions found for this visit.";
-const medicationText = visitMedications.map(medication => {
-  const name =
-    medication.medicationCodeableConcept?.text ||
-    medication.medicationCodeableConcept?.coding?.[0]?.display ||
-    medication.medicationReference?.display ||
-    "Medication name unavailable";
+const medicationContainer = document.getElementById("visit-medications");
+medicationContainer.textContent = "";
 
-  return name + " (Status: " + (medication.status || "unknown") + ")";
-});
+if (medicationError) {
+  medicationContainer.textContent = "Medication requests could not be loaded.";
+} else if (!group?.visit) {
+  medicationContainer.textContent = "No linked visit available.";
+} else if (!visitMedications.length) {
+  medicationContainer.textContent = "No medication requests found for this visit.";
+} else {
+  visitMedications.forEach(medication => {
+    const name =
+      medication.medicationCodeableConcept?.text ||
+      medication.medicationCodeableConcept?.coding?.[0]?.display ||
+      medication.medicationReference?.display ||
+      "Medication name unavailable";
 
-document.getElementById("visit-medications").textContent =
-  medicationError
-    ? "Medication requests could not be loaded."
-    : !group?.visit
-      ? "No linked visit available."
-      : medicationText.length
-        ? medicationText.join("; ")
-        : "No medication requests found for this visit.";
-const carePlanText = visitCarePlans.map(carePlan => {
-  const name =
-    carePlan.title ||
-    carePlan.category?.[0]?.text ||
-    carePlan.category?.[0]?.coding?.[0]?.display ||
-    "Care plan name unavailable";
+    const item = document.createElement("p");
+    const status = document.createElement("small");
 
-  const activities = (carePlan.activity || []).map(activity => {
-    const description =
-      activity.detail?.code?.text ||
-      activity.detail?.code?.coding?.[0]?.display ||
-      activity.detail?.description ||
-      activity.reference?.display ||
-      "Activity description unavailable";
+    item.textContent = name;
+    status.textContent = "Status: " + (medication.status || "unknown");
 
-    return description + " (Status: " +
-      (activity.detail?.status || "unknown") + ")";
+    item.appendChild(document.createElement("br"));
+    item.appendChild(status);
+    medicationContainer.appendChild(item);
   });
+}
+const carePlanContainer = document.getElementById("visit-care-plans");
+carePlanContainer.textContent = "";
 
-  return name + " (Status: " +
-    (carePlan.status || "unknown") + ")" +
-    (activities.length ? ": " + activities.join("; ") : "");
-});
+if (carePlanError) {
+  carePlanContainer.textContent = "Care plans could not be loaded.";
+} else if (!group?.visit) {
+  carePlanContainer.textContent = "No linked visit available.";
+} else if (!visitCarePlans.length) {
+  carePlanContainer.textContent = "No linked care plans found for this visit.";
+} else {
+  visitCarePlans.forEach(carePlan => {
+    const name =
+      carePlan.title ||
+      carePlan.category?.[0]?.text ||
+      carePlan.category?.[0]?.coding?.[0]?.display ||
+      "Care plan name unavailable";
 
-document.getElementById("visit-care-plans").textContent =
-  carePlanError
-    ? "Care plans could not be loaded."
-    : !group?.visit
-      ? "No linked visit available."
-      : carePlanText.length
-        ? carePlanText.join("; ")
-        : "No linked care plans found for this visit.";
+    const item = document.createElement("p");
+    const title = document.createElement("strong");
+    const status = document.createElement("small");
+
+    title.textContent = name;
+    status.textContent = "Status: " + (carePlan.status || "unknown");
+
+    item.appendChild(title);
+    item.appendChild(document.createElement("br"));
+    item.appendChild(status);
+    carePlanContainer.appendChild(item);
+
+    const activities = carePlan.activity || [];
+
+    if (activities.length) {
+      const list = document.createElement("ul");
+
+      activities.forEach(activity => {
+        const description =
+          activity.detail?.code?.text ||
+          activity.detail?.code?.coding?.[0]?.display ||
+          activity.detail?.description ||
+          activity.reference?.display ||
+          "Activity description unavailable";
+
+        const entry = document.createElement("li");
+        const activityStatus = document.createElement("small");
+
+        entry.textContent = description;
+        activityStatus.textContent =
+          "Status: " + (activity.detail?.status || "unknown");
+
+        entry.appendChild(document.createElement("br"));
+        entry.appendChild(activityStatus);
+        list.appendChild(entry);
+      });
+
+      carePlanContainer.appendChild(list);
+    }
+  });
+}
   document.getElementById("clinical-summary").hidden = !group;
 }
         if (summaries) {
