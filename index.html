@@ -186,7 +186,9 @@
   <h3>Conditions associated with this visit</h3>
   <p id="visit-conditions"></p>
   <h3>Medication requests associated with this visit</h3>
-<p id="visit-medications"></p>
+<p id="visit-medications"></p> 
+<h3>Care plans and documented recommendations</h3>
+<p id="visit-care-plans"></p>
 </section>
       <a href="./" id="demo-exit" hidden>Exit demo</a>
       <a href="./" id="sign-out">Sign out</a>
@@ -330,7 +332,20 @@ try {
 } catch {
   medicationError = true;
 }
-        showVisitPicker(observations, undefined, encounters, conditions, conditionError, medications, medicationError);
+    // Retrieve care plans for the authorized patient.
+  let carePlans = [];
+  let carePlanError = false;
+
+  try {
+    const carePlanQuery = new URLSearchParams({ patient });
+    carePlans = await client.request("CarePlan?" + carePlanQuery, {
+      flat: true,
+      pageLimit: 0
+  });
+} catch {
+  carePlanError = true;
+}
+        showVisitPicker(observations, undefined, encounters, conditions, conditionError, medications, medicationError, carePlans, carePlanError);
         if (encounterError) {
   resultsStatus.textContent =
     "Visit history could not be loaded. Showing available readings.";
@@ -479,7 +494,7 @@ try {
 
     // Build options from each group's visit reference and result date. The
     // student starts at the newest dated group and can switch to earlier results.
-    function showVisitPicker(observations, summaries, encounters = [], conditions = [], conditionError = false, medications = [], medicationError = false) {
+    function showVisitPicker(observations, summaries, encounters = [], conditions = [], conditionError = false, medications = [], medicationError = false, carePlans = [], carePlanError = false) {
       const groups = groupVisits(observations, encounters);
       const select = document.getElementById("visit-select");
       const labels = new Map();
@@ -506,6 +521,12 @@ try {
       });
       const visitMedications = medications.filter(medication => {
   const reference = medication.encounter?.reference;
+  const encounterId = reference?.match(/(?:^|\/)Encounter\/([^/]+)(?:\/_history\/[^/]+)?$/)?.[1];
+
+  return group?.visit && encounterId === group.visit;
+});
+    const visitCarePlans = carePlans.filter(carePlan => {
+  const reference = carePlan.encounter?.reference;
   const encounterId = reference?.match(/(?:^|\/)Encounter\/([^/]+)(?:\/_history\/[^/]+)?$/)?.[1];
 
   return group?.visit && encounterId === group.visit;
@@ -543,6 +564,38 @@ document.getElementById("visit-medications").textContent =
       : medicationText.length
         ? medicationText.join("; ")
         : "No medication requests found for this visit.";
+const carePlanText = visitCarePlans.map(carePlan => {
+  const name =
+    carePlan.title ||
+    carePlan.category?.[0]?.text ||
+    carePlan.category?.[0]?.coding?.[0]?.display ||
+    "Care plan name unavailable";
+
+  const activities = (carePlan.activity || []).map(activity => {
+    const description =
+      activity.detail?.code?.text ||
+      activity.detail?.code?.coding?.[0]?.display ||
+      activity.detail?.description ||
+      activity.reference?.display ||
+      "Activity description unavailable";
+
+    return description + " (Status: " +
+      (activity.detail?.status || "unknown") + ")";
+  });
+
+  return name + " (Status: " +
+    (carePlan.status || "unknown") + ")" +
+    (activities.length ? ": " + activities.join("; ") : "");
+});
+
+document.getElementById("visit-care-plans").textContent =
+  carePlanError
+    ? "Care plans could not be loaded."
+    : !group?.visit
+      ? "No linked visit available."
+      : carePlanText.length
+        ? carePlanText.join("; ")
+        : "No linked care plans found for this visit.";
   document.getElementById("clinical-summary").hidden = !group;
 }
         if (summaries) {
