@@ -409,7 +409,8 @@ try {
 
     // Display valueQuantity.value with its unit, including a recorded zero.
     function quantityText(quantity) {
-      return [quantity.value, quantityUnit(quantity)].filter(part => part !== "").join(" ");
+      const value = Number(quantity.value.toFixed(2));
+      return [value, quantityUnit(quantity)].filter(part => part !== "").join(" ");
     }
 
     // Read the latest panel's component quantities. When there is no panel,
