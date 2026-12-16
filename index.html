@@ -285,9 +285,29 @@
           resource.resourceType === "Observation" &&
           Object.values(codes).some(code => hasCode(resource, code))
         );
-        showVisitPicker(observations);
-        resultsStatus.textContent = observations.length
-          ? "" : "This sandbox patient has no matching observations.";
+        // Retrieve Encounters for the authorized patient.
+        let encounters = [];
+        let encounterError = false;
+
+        try {
+        const encounterQuery = new URLSearchParams({ patient });
+        encounters = await client.request("Encounter?" + encounterQuery, {
+          flat: true,
+          pagelimit: 0
+        });
+        } catch {
+          encounterError = true;
+        }
+        showVisitPicker(observations, undefined, encounters);
+        if (encounterError) {
+  resultsStatus.textContent =
+    "Visit history could not be loaded. Showing available readings.";
+} else if (!observations.length && !encounters.length) {
+  resultsStatus.textContent =
+    "No matching visits or readings were found.";
+} else {
+  resultsStatus.textContent = "";
+}
       } catch {
         resultsStatus.textContent = "";
         document.getElementById("results-error").textContent =
@@ -393,8 +413,21 @@
 
     // Read Observation.encounter to keep each linked visit together. Use the
     // result date for unlinked readings and keep each undated reading separate.
-    function groupVisits(observations) {
+    function groupVisits(observations, encounters = []) {
       const groups = new Map();
+    encounters.forEach(encounter => {
+      if (!encounter.id) return;
+
+      const visit = encounter.id;
+      const day = encounter.period?.start?.split("T")[0];
+
+      groups.set("visit:" + visit, {
+        visit,
+        day,
+        encounter,
+        observations: []
+      });
+    });
       observations.forEach((observation, index) => {
         const encounter = observation.encounter?.reference;
         // Normalize relative and absolute Encounter references, including versions.
@@ -405,15 +438,17 @@
         if (!groups.has(key)) groups.set(key, { visit, day, observations: [] });
         const group = groups.get(key);
         group.observations.push(observation);
-        if (day && (!group.day || day < group.day)) group.day = day;
+        if (!group.encounter?.period?.start && day && (!group.day || day < group.day)) {
+          group.day = day;
+        }
       });
       return [...groups.values()].sort((a, b) => (b.day || "").localeCompare(a.day || ""));
     }
 
     // Build options from each group's visit reference and result date. The
     // student starts at the newest dated group and can switch to earlier results.
-    function showVisitPicker(observations, summaries) {
-      const groups = groupVisits(observations);
+    function showVisitPicker(observations, summaries, encounters = []) {
+      const groups = groupVisits(observations, encounters);
       const select = document.getElementById("visit-select");
       const labels = new Map();
       groups.forEach((group, index) => {
