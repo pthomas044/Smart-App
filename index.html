@@ -181,7 +181,11 @@
         <h2 id="demo-summary-heading">Sample take-home summary</h2>
         <p id="demo-summary-text"></p>
       </section>
-
+<section id="clinical-summary" class="card" aria-labelledby="clinical-summary-heading" hidden>
+  <h2 id="clinical-summary-heading">Clinical visit summary</h2>
+  <h3>Conditions associated with this visit</h3>
+  <p id="visit-conditions"></p>
+</section>
       <a href="./" id="demo-exit" hidden>Exit demo</a>
       <a href="./" id="sign-out">Sign out</a>
     </div>
@@ -298,7 +302,20 @@
         } catch {
           encounterError = true;
         }
-        showVisitPicker(observations, undefined, encounters);
+      // Retrieve Conditions for the authorized patient.
+      let conditions = [];
+      let conditionError = false;
+
+      try {
+        const conditionQuery = new URLSearchParams({ patient });
+        conditions = await client.request("Condition?" + conditionQuery, {
+          flat: true,
+          pageLimit: 0
+        });
+    } catch {
+      conditionError = true;
+    }
+        showVisitPicker(observations, undefined, encounters, conditions, conditionError);
         if (encounterError) {
   resultsStatus.textContent =
     "Visit history could not be loaded. Showing available readings.";
@@ -447,7 +464,7 @@
 
     // Build options from each group's visit reference and result date. The
     // student starts at the newest dated group and can switch to earlier results.
-    function showVisitPicker(observations, summaries, encounters = []) {
+    function showVisitPicker(observations, summaries, encounters = [], conditions = [], conditionError = false) {
       const groups = groupVisits(observations, encounters);
       const select = document.getElementById("visit-select");
       const labels = new Map();
@@ -466,6 +483,30 @@
       function showSelection() {
         const group = groups[Number(select.value)];
         showResults(group?.observations || []);
+      const visitConditions = conditions.filter(condition => {
+        const reference = condition.encounter?.reference;
+        const encounterId = reference?.match(/(?:^|\/)Encounter\/([^/]+)(?:\/_history\/[^/]+)?$/)?.[1];
+
+        return group?.visit && encounterId === group.visit;
+      });
+        if (!summaries) {
+  const conditionText = visitConditions.map(condition =>
+    condition.code?.text ||
+    condition.code?.coding?.[0]?.display ||
+    "Condition name unavailable"
+  );
+
+  document.getElementById("visit-conditions").textContent =
+    conditionError
+      ? "Conditions could not be loaded."
+      : !group?.visit
+        ? "No linked visit available."
+        : conditionText.length
+          ? conditionText.join("; ")
+          : "No linked conditions found for this visit.";
+
+  document.getElementById("clinical-summary").hidden = !group;
+}
         if (summaries) {
           document.getElementById("demo-summary-text").textContent =
             summaries[group?.visit] || "No sample take-home summary was shared for this visit.";
