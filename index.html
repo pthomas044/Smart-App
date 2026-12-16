@@ -185,6 +185,8 @@
   <h2 id="clinical-summary-heading">Clinical visit summary</h2>
   <h3>Conditions associated with this visit</h3>
   <p id="visit-conditions"></p>
+  <h3>Medication requests associated with this visit</h3>
+<p id="visit-medications"></p>
 </section>
       <a href="./" id="demo-exit" hidden>Exit demo</a>
       <a href="./" id="sign-out">Sign out</a>
@@ -315,7 +317,20 @@
     } catch {
       conditionError = true;
     }
-        showVisitPicker(observations, undefined, encounters, conditions, conditionError);
+    // Retrieve medication requests for the authorized patient.
+let medications = [];
+let medicationError = false;
+
+try {
+  const medicationQuery = new URLSearchParams({ patient });
+  medications = await client.request("MedicationRequest?" + medicationQuery, {
+    flat: true,
+    pageLimit: 0
+  });
+} catch {
+  medicationError = true;
+}
+        showVisitPicker(observations, undefined, encounters, conditions, conditionError, medications, medicationError);
         if (encounterError) {
   resultsStatus.textContent =
     "Visit history could not be loaded. Showing available readings.";
@@ -464,7 +479,7 @@
 
     // Build options from each group's visit reference and result date. The
     // student starts at the newest dated group and can switch to earlier results.
-    function showVisitPicker(observations, summaries, encounters = [], conditions = [], conditionError = false) {
+    function showVisitPicker(observations, summaries, encounters = [], conditions = [], conditionError = false, medications = [], medicationError = false) {
       const groups = groupVisits(observations, encounters);
       const select = document.getElementById("visit-select");
       const labels = new Map();
@@ -489,6 +504,12 @@
 
         return group?.visit && encounterId === group.visit;
       });
+      const visitMedications = medications.filter(medication => {
+  const reference = medication.encounter?.reference;
+  const encounterId = reference?.match(/(?:^|\/)Encounter\/([^/]+)(?:\/_history\/[^/]+)?$/)?.[1];
+
+  return group?.visit && encounterId === group.visit;
+});
         if (!summaries) {
   const conditionText = visitConditions.map(condition =>
     condition.code?.text ||
@@ -504,7 +525,24 @@
         : conditionText.length
           ? conditionText.join("; ")
           : "No linked conditions found for this visit.";
+const medicationText = visitMedications.map(medication => {
+  const name =
+    medication.medicationCodeableConcept?.text ||
+    medication.medicationCodeableConcept?.coding?.[0]?.display ||
+    medication.medicationReference?.display ||
+    "Medication name unavailable";
 
+  return name + " (Status: " + (medication.status || "unknown") + ")";
+});
+
+document.getElementById("visit-medications").textContent =
+  medicationError
+    ? "Medication requests could not be loaded."
+    : !group?.visit
+      ? "No linked visit available."
+      : medicationText.length
+        ? medicationText.join("; ")
+        : "No medication requests found for this visit.";
   document.getElementById("clinical-summary").hidden = !group;
 }
         if (summaries) {
