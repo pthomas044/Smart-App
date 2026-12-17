@@ -606,13 +606,16 @@ shareButton.onclick = async () => {
     const manifestUrl = await hostEncryptedBundle(
   result.encryptedBundle
 );
-
+const healthLink = buildHealthLink(
+  manifestUrl,
+  result.keyBytes
+);
 console.log("Encrypted bundle hosted successfully");
 
     console.log("Encryption successful");
     console.log("Encrypted segments:", result.encryptedBundle.split(".").length);
 
-    status.textContent = "Encrypted visit bundle hosted successfully with "
+    status.textContent = "SMART Health Link generated successfully with "
   + bundle.entry.length + " FHIR resources.";
   } catch {
     status.textContent = "Unable to encrypt or host visit summary.";
