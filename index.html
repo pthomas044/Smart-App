@@ -822,6 +822,26 @@ async function hostEncryptedBundle(encryptedBundle) {
   return "https://api.vaxx.link/api/shl/" +
     encodeURIComponent(shl.id);
 }
+// Create a SMART Health Link from the manifest URL and encryption key.
+function buildHealthLink(manifestUrl, keyBytes) {
+  const key = btoa(String.fromCharCode(...keyBytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+
+  const payload = {
+    url: manifestUrl,
+    key: key,
+    label: "Visit View - Visit Summary"
+  };
+
+  const encodedPayload = btoa(JSON.stringify(payload))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+
+  return "shlink:/" + encodedPayload;
+}
     // Build local Observation examples with encounter links. The demo makes
     // no FHIR requests and shows only the fictional patient and readings below.
     function loadDemo() {
