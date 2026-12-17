@@ -200,6 +200,21 @@
 
   <p><small>Historical visit information — not necessarily current treatment instructions.</small></p>
 </section>
+<section id="share-summary" class="card" aria-labelledby="share-heading" hidden>
+  <h2 id="share-heading">Share visit summary</h2>
+  <p>Share selected visit information using a SMART Health Link or QR code.</p>
+  <p><small>For synthetic patient data only. Anyone with the generated link may be able to access the shared information.</small></p>
+
+  <button id="create-health-link" type="button" disabled>
+    Create health link
+  </button>
+
+  <p id="share-status" role="status"></p>
+
+  <textarea id="share-link" aria-label="Generated health link" rows="4" readonly hidden></textarea>
+
+  <div id="share-qr" aria-label="QR code for the SMART Health Link" hidden></div>
+</section>
       <a href="./" id="demo-exit" hidden>Exit demo</a>
       <a href="./" id="sign-out">Sign out</a>
     </div>
