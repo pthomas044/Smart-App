@@ -591,20 +591,29 @@ const selectedVisitData = canShare ? {
   carePlans: visitCarePlans
 } : null;
 shareButton.disabled = !canShare;
-shareButton.textContent = "Test visit bundle";
+shareButton.textContent = "Test visit encryption";
 
-shareButton.onclick = () => {
+shareButton.onclick = async () => {
   if (!selectedVisitData) return;
 
-  const bundle = buildVisitBundle(selectedVisitData);
+  const status = document.getElementById("share-status");
+  shareButton.disabled = true;
+  status.textContent = "Encrypting visit summary...";
 
-  console.table(bundle.entry.map(item => ({
-    resourceType: item.resource.resourceType,
-    id: item.resource.id
-  })));
+  try {
+    const bundle = buildVisitBundle(selectedVisitData);
+    const result = await encryptVisitBundle(bundle);
 
-  document.getElementById("share-status").textContent =
-    "Visit bundle created with " + bundle.entry.length + " FHIR resources.";
+    console.log("Encryption successful");
+    console.log("Encrypted segments:", result.encryptedBundle.split(".").length);
+
+    status.textContent = "Visit bundle encrypted successfully with "
+      + bundle.entry.length + " FHIR resources.";
+  } catch {
+    status.textContent = "Unable to encrypt visit summary.";
+  } finally {
+    shareButton.disabled = !canShare;
+  }
 };
         if (!summaries) {
   const conditionText = visitConditions.map(condition =>
