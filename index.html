@@ -538,7 +538,9 @@ try {
       });
       document.getElementById("visit-picker").hidden = groups.length === 0;
       // Display the selected group's readings and its optional fictional summary.
+     let selectionVersion = 0;
       function showSelection() {
+        const currentVersion = ++selectionVersion;
         const group = groups[Number(select.value)];
         showResults(group?.observations || []);
       const visitConditions = conditions.filter(condition => {
@@ -606,6 +608,7 @@ shareButton.onclick = async () => {
     const manifestUrl = await hostEncryptedBundle(
   result.encryptedBundle
 );
+if (currentVersion !== selectionVersion) return;
 const healthLink = buildHealthLink(
   manifestUrl,
   result.keyBytes
@@ -633,10 +636,14 @@ console.log("Encrypted bundle hosted successfully");
     status.textContent = "SMART Health Link generated successfully with "
   + bundle.entry.length + " FHIR resources.";
   } catch {
-    status.textContent = "Unable to encrypt or host visit summary.";
-  } finally {
-    shareButton.disabled = !canShare;
-  }
+    if (currentVersion === selectionVersion) {
+        status.textContent = "Unable to encrypt or host visit summary.";
+    }
+} finally {
+    if (currentVersion === selectionVersion) {
+        shareButton.disabled = !canShare;
+    }
+}
 };
         if (!summaries) {
   const conditionText = visitConditions.map(condition =>
