@@ -610,6 +610,11 @@ const healthLink = buildHealthLink(
   manifestUrl,
   result.keyBytes
 );
+const viewerUrl =
+  "https://viewer.tcpdev.org/shlink.html#" + healthLink;
+const linkBox = document.getElementById("share-link");
+linkBox.value = viewerUrl;
+linkBox.hidden = false;
 console.log("Encrypted bundle hosted successfully");
 
     console.log("Encryption successful");
