@@ -615,6 +615,16 @@ const viewerUrl =
 const linkBox = document.getElementById("share-link");
 linkBox.value = viewerUrl;
 linkBox.hidden = false;
+const qrHolder = document.getElementById("share-qr");
+qrHolder.textContent = "";
+qrHolder.hidden = false;
+
+new QRCode(qrHolder, {
+  text: viewerUrl,
+  width: 240,
+  height: 240,
+  correctLevel: QRCode.CorrectLevel.L
+});
 console.log("Encrypted bundle hosted successfully");
 
     console.log("Encryption successful");
