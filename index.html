@@ -237,6 +237,7 @@
     const resultsStatus = document.getElementById("results-status");
     const params = new URLSearchParams(location.search);
     const cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    let signedInPatient = null;
 
     // Clear the local SMART session and return the student to the sign-in links.
     document.getElementById("sign-out").addEventListener("click", function (event) {
@@ -253,6 +254,7 @@
         client = await FHIR.oauth2.ready();
         recordStatus.textContent = "Loading patient details…";
         const patient = await client.patient.read();
+        signedInPatient = patient;
         showIdentity(patient);
       } catch {
         recordStatus.textContent = "";
