@@ -559,6 +559,37 @@ try {
 
   return group?.visit && encounterId === group.visit;
 });
+const shareSection = document.getElementById("share-summary");
+const shareButton = document.getElementById("create-health-link");
+const shareLink = document.getElementById("share-link");
+const shareQr = document.getElementById("share-qr");
+
+shareLink.value = "";
+shareLink.hidden = true;
+shareQr.textContent = "";
+shareQr.hidden = true;
+document.getElementById("share-status").textContent = "";
+
+const selectedEncounter = encounters.find(
+  encounter => encounter.id === group?.visit
+);
+
+const canShare = Boolean(
+  !summaries && signedInPatient && selectedEncounter
+  && !conditionError && !medicationError && !carePlanError
+);
+
+shareSection.hidden = !canShare;
+shareButton.disabled = true;
+
+const selectedVisitData = canShare ? {
+  patient: signedInPatient,
+  encounter: selectedEncounter,
+  observations: group.observations || [],
+  conditions: visitConditions,
+  medications: visitMedications,
+  carePlans: visitCarePlans
+} : null;
         if (!summaries) {
   const conditionText = visitConditions.map(condition =>
     condition.code?.text ||
