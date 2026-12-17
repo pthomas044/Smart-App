@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Visit View</title>
+  <title>Carefolio | Your Personal Health Snapshot</title>
+  <link rel="icon" type="image/svg+xml"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23d8e7d9'/%3E%3Cpath d='M5 13V9H18L23 14H43V39H5Z' stroke='%23305b48' stroke-width='2.5' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M24 33C18 29 12 24 17 20Q21 17 24 22Q28 17 32 20C37 25 29 30 24 33Z' fill='%23305b48'/%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #163531;
-      --muted: #48605b;
-      --teal: #17635a;
-      --deep-teal: #143f3a;
-      --surface: #fff;
-      --canvas: #f2f6f3;
-      --border: #ccdcd5;
-      --tint: #eaf4ef;
-    }
+  color-scheme: light;
+  --ink: #26332d;
+  --muted: #4c655d;
+  --teal: #305b48;
+  --deep-teal: #234536;
+  --surface: #ffffff;
+  --canvas: #faf9f6;
+  --border: #d8e7d9;
+  --tint: #edf3ed;
+}
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
@@ -28,11 +30,30 @@
     }
     .shell { width: min(100% - 2rem, 60rem); margin-inline: auto; }
     .masthead {
-      background: var(--deep-teal);
-      color: white;
-      padding: clamp(1.5rem, 5vw, 2.75rem) 0;
-      border-bottom: 4px solid #81bfb1;
-    }
+  background: var(--tint);
+  color: var(--deep-teal);
+  padding: clamp(1.5rem, 5vw, 2.75rem) 0;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.brand-logo {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  background: #d8e7d9;
+  border-radius: 20px;
+  padding: 12px;
+}
+.brand-tagline {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
     main { padding-block: 1.25rem 2rem; }
     h1, h2, h3, p { margin-top: 0; }
     h1, h2, h3 { line-height: 1.2; }
@@ -119,20 +140,35 @@
 </head>
 <body>
   <header class="masthead">
-    <div class="shell"><h1>Visit View</h1></div>
-  </header>
+  <div class="shell brand">
+    <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M5 13V9H18L23 14H43V39H5Z"
+        stroke="#305b48" stroke-width="2.5"
+        stroke-linejoin="round" fill="none"/>
+      <path d="M24 33C18 29 12 24 17 20Q21 17 24 22Q28 17 32 20C37 25 29 30 24 33Z"
+        fill="#305b48"/>
+    </svg>
+    <div>
+      <h1>carefolio.</h1>
+      <p class="brand-tagline">Your health. Your history. Your hands.</p>
+    </div>
+  </div>
+</header>
   <main class="shell">
     <p id="record-status" role="status">Checking sign-in…</p>
     <p id="record-error" role="alert"></p>
 
     <section id="signed-out" class="card" aria-label="Sign in" hidden>
-      <p>Sign in to see a sandbox patient record, or explore a fictional patient.</p>
-      <nav class="links" aria-label="Patient app">
-        <a class="action action-primary" href="./launch.html">Sign in</a>
-        <a class="action" href="./index.html?demo=1">Try demo</a>
-        <a href="./health.html">Health check</a>
-      </nav>
-    </section>
+  <h2>Welcome to Carefolio</h2>
+  <p>Your health story, all in one place.</p>
+  <p>Explore past appointments, review your health information, and share your visit summaries with ease.</p>
+  <p class="brand-tagline">Explore using a synthetic patient record or try our fictional demo.</p>
+  <nav class="links" aria-label="Patient app">
+    <a class="action action-primary" href="./launch.html">Sign in</a>
+    <a class="action" href="./index.html?demo=1">Explore demo</a>
+    <a href="./health.html">Health check</a>
+  </nav>
+</section>
     <noscript><p>Turn on JavaScript to sign in and view your record. <a href="./health.html">Health check</a></p></noscript>
 
     <div id="record" hidden>
@@ -874,7 +910,7 @@ function buildHealthLink(manifestUrl, keyBytes) {
   const payload = {
     url: manifestUrl,
     key: key,
-    label: "Visit View - Visit Summary"
+    label: "Carefolio - Visit Summary"
   };
 
   const encodedPayload = btoa(JSON.stringify(payload))
