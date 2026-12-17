@@ -753,6 +753,27 @@ if (carePlanError) {
         }))
       };
     }
+    // Encrypt the visit Bundle before external sharing.
+    async function encryptVisitBundle(bundle) {
+      const jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+    
+      const keyBytes = crypto.getRandomValues(new Uint8Array(32));
+    
+      const encryptedBundle = await new jose.CompactEncrypt(
+        new TextEncoder().encode(JSON.stringify(bundle))
+      )
+        .setProtectedHeader({
+          alg: "dir",
+          enc: "A256GCM",
+          cty: "application/fhir+json"
+        })
+        .encrypt(keyBytes);
+    
+      return {
+        encryptedBundle,
+        keyBytes
+      };
+    }
 
     // Build local Observation examples with encounter links. The demo makes
     // no FHIR requests and shows only the fictional patient and readings below.
