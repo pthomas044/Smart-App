@@ -591,7 +591,7 @@ const selectedVisitData = canShare ? {
   carePlans: visitCarePlans
 } : null;
 shareButton.disabled = !canShare;
-shareButton.textContent = "Test visit encryption";
+shareButton.textContent = "Test encrypted hosting";
 
 shareButton.onclick = async () => {
   if (!selectedVisitData) return;
@@ -603,14 +603,19 @@ shareButton.onclick = async () => {
   try {
     const bundle = buildVisitBundle(selectedVisitData);
     const result = await encryptVisitBundle(bundle);
+    const manifestUrl = await hostEncryptedBundle(
+  result.encryptedBundle
+);
+
+console.log("Encrypted bundle hosted successfully");
 
     console.log("Encryption successful");
     console.log("Encrypted segments:", result.encryptedBundle.split(".").length);
 
-    status.textContent = "Visit bundle encrypted successfully with "
-      + bundle.entry.length + " FHIR resources.";
+    status.textContent = "Encrypted visit bundle hosted successfully with "
+  + bundle.entry.length + " FHIR resources.";
   } catch {
-    status.textContent = "Unable to encrypt visit summary.";
+    status.textContent = "Unable to encrypt or host visit summary.";
   } finally {
     shareButton.disabled = !canShare;
   }
