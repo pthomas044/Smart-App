@@ -3,22 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a patient | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
-    button { font: inherit; padding: 0.5rem 0.9rem; }
-    .error { color: #8a1f1f; }
-  </style>
+  <title>Choose a patient | Carefolio</title>
+  <link rel="icon" type="image/svg+xml"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23d8e7d9'/%3E%3Cpath d='M5 13V9H18L23 14H43V39H5Z' stroke='%23305b48' stroke-width='2.5' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M24 33C18 29 12 24 17 20Q21 17 24 22Q28 17 32 20C37 25 29 30 24 33Z' fill='%23305b48'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #faf9f6;
+    color: #26332d;
+    line-height: 1.55;
+  }
+  .masthead {
+    background: #edf3ed;
+    border-bottom: 1px solid #d8e7d9;
+    padding: 2.75rem 0;
+  }
+  .shell {
+    width: min(100% - 2rem, 60rem);
+    margin-inline: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-logo {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    background: #d8e7d9;
+    border-radius: 20px;
+    padding: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    color: #234536;
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+  }
+  .tagline {
+    margin: 6px 0 0;
+    color: #4c655d;
+    font-size: 0.95rem;
+  }
+  main {
+    padding-block: 1.25rem 2rem;
+  }
+  .card {
+    background: white;
+    border: 1px solid #d8e7d9;
+    border-radius: 1rem;
+    padding: 1.6rem;
+    box-shadow: 0 2px 5px #143f3a0a;
+  }
+  h2 {
+    margin-top: 0;
+    font-size: 1.35rem;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    background: #305b48;
+    color: white;
+    border: 1px solid #305b48;
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    background: #234536;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  a { color: #305b48; }
+  .error { color: #8a1f1f; }
+</style>
 </head>
 <body>
-  <main>
-    <h1>Choose a patient</h1>
-    <p>Search the SMART sandbox and pick one sample patient. This app then signs in as that person.</p>
-    <p><button id="browse" type="button">Browse patients</button></p>
-    <p id="status"></p>
-    <p id="error" class="error"></p>
-    <p><a href="./">Back to the app</a></p>
+  <header class="masthead">
+    <div class="shell brand">
+      <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M5 13V9H18L23 14H43V39H5Z"
+          stroke="#305b48" stroke-width="2.5"
+          stroke-linejoin="round" fill="none"/>
+        <path d="M24 33C18 29 12 24 17 20Q21 17 24 22Q28 17 32 20C37 25 29 30 24 33Z"
+          fill="#305b48"/>
+      </svg>
+      <div>
+        <h1>carefolio.</h1>
+        <p class="tagline">Your health. Your history. Your hands.</p>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="card">
+      <h2>Choose a patient</h2>
+      <p>Select a synthetic patient from the SMART Health IT sandbox to explore their health history and visit summaries.</p>
+      <p><button id="browse" type="button">Browse patients</button></p>
+      <p id="status" role="status"></p>
+      <p id="error" class="error" role="alert"></p>
+      <p><a href="./">Back to Carefolio</a></p>
+    </section>
   </main>
   <script>
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
