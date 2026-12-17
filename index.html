@@ -717,6 +717,26 @@ if (carePlanError) {
       showResult("blood-pressure", pressure.value, pressure.dates);
       document.getElementById("results-list").hidden = false;
     }
+    // Package the selected visit's FHIR resources for sharing.
+    function buildVisitBundle(data) {
+      const resources = [
+        data.patient,
+        data.encounter,
+        ...data.observations,
+        ...data.conditions,
+        ...data.medications,
+        ...data.carePlans
+      ];
+    
+      return {
+        resourceType: "Bundle",
+        type: "collection",
+        timestamp: new Date().toISOString(),
+        entry: resources.map(resource => ({
+          resource: resource
+        }))
+      };
+    }
 
     // Build local Observation examples with encounter links. The demo makes
     // no FHIR requests and shows only the fictional patient and readings below.
