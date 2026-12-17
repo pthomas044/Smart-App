@@ -783,7 +783,40 @@ if (carePlanError) {
         keyBytes
       };
     }
+    // Host the encrypted visit Bundle using the SHL demo service.
+async function hostEncryptedBundle(encryptedBundle) {
+  const created = await fetch("https://api.vaxx.link/api/shl", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}"
+  });
 
+  if (!created.ok) {
+    throw new Error("Could not create a health link.");
+  }
+
+  const shl = await created.json();
+
+  const uploaded = await fetch(
+    "https://api.vaxx.link/api/shl/" +
+    encodeURIComponent(shl.id) + "/file",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/fhir+json",
+        authorization: "Bearer " + shl.managementToken
+      },
+      body: encryptedBundle
+    }
+  );
+
+  if (!uploaded.ok) {
+    throw new Error("Could not host the encrypted visit summary.");
+  }
+
+  return "https://api.vaxx.link/api/shl/" +
+    encodeURIComponent(shl.id);
+}
     // Build local Observation examples with encounter links. The demo makes
     // no FHIR requests and shows only the fictional patient and readings below.
     function loadDemo() {
