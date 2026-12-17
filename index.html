@@ -211,8 +211,14 @@
 
   <p id="share-status" role="status"></p>
 
-  <textarea id="share-link" aria-label="Generated health link" rows="4" readonly hidden></textarea>
-
+  <textarea id="share-link"
+    aria-label="Generated health link"
+    rows="3"
+    style="width: 100%; padding: 10px; border: 1px solid #ccdcd5; border-radius: 8px; resize: vertical;"
+    readonly hidden></textarea>
+<button id="copy-health-link" type="button" hidden>
+    Copy link
+</button>
   <div id="share-qr" aria-label="QR code for the SMART Health Link" hidden></div>
 </section>
       <a href="./" id="demo-exit" hidden>Exit demo</a>
@@ -568,6 +574,7 @@ const shareQr = document.getElementById("share-qr");
 
 shareLink.value = "";
 shareLink.hidden = true;
+document.getElementById("copy-health-link").hidden = true;
 shareQr.textContent = "";
 shareQr.hidden = true;
 document.getElementById("share-status").textContent = "";
@@ -593,7 +600,7 @@ const selectedVisitData = canShare ? {
   carePlans: visitCarePlans
 } : null;
 shareButton.disabled = !canShare;
-shareButton.textContent = "Test encrypted hosting";
+shareButton.textContent = "Create SMART Health Link";
 
 shareButton.onclick = async () => {
   if (!selectedVisitData) return;
@@ -618,6 +625,16 @@ const viewerUrl =
 const linkBox = document.getElementById("share-link");
 linkBox.value = viewerUrl;
 linkBox.hidden = false;
+const copyButton = document.getElementById("copy-health-link");
+copyButton.hidden = false;
+copyButton.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(linkBox.value);
+    status.textContent = "Health link copied successfully.";
+  } catch {
+    status.textContent = "Unable to copy automatically. Please copy the link manually.";
+  }
+};
 const qrHolder = document.getElementById("share-qr");
 qrHolder.textContent = "";
 qrHolder.hidden = false;
