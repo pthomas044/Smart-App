@@ -590,6 +590,22 @@ const selectedVisitData = canShare ? {
   medications: visitMedications,
   carePlans: visitCarePlans
 } : null;
+shareButton.disabled = !canShare;
+shareButton.textContent = "Test visit bundle";
+
+shareButton.onclick = () => {
+  if (!selectedVisitData) return;
+
+  const bundle = buildVisitBundle(selectedVisitData);
+
+  console.table(bundle.entry.map(item => ({
+    resourceType: item.resource.resourceType,
+    id: item.resource.id
+  })));
+
+  document.getElementById("share-status").textContent =
+    "Visit bundle created with " + bundle.entry.length + " FHIR resources.";
+};
         if (!summaries) {
   const conditionText = visitConditions.map(condition =>
     condition.code?.text ||
